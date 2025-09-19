@@ -16,6 +16,9 @@ help:
 	@echo "Development commands:"
 	@echo "  make install [service] - Install dependencies (service: backend|frontend)"
 	@echo "  make shell [service]   - Open shell (service: backend|frontend|postgres)"
+	@echo "  make test [service]    - Run tests (service: backend|frontend|all)"
+	@echo "  make test-watch [service] - Run tests in watch mode (service: backend|frontend)"
+	@echo "  make test-coverage [service] - Run tests with coverage (service: backend|frontend)"
 	@echo ""
 	@echo "Utility commands:"
 	@echo "  make clean           - Remove all containers and volumes"
@@ -25,6 +28,8 @@ help:
 	@echo "  make setup           - Complete setup"
 	@echo "  make install backend"
 	@echo "  make shell postgres"
+	@echo "  make test all        - Run all tests"
+	@echo "  make test-coverage frontend"
 
 # Docker Compose commands
 up:
@@ -70,6 +75,36 @@ shell:
 		echo "Please specify a service: make shell [backend|frontend|postgres]"; \
 	else \
 		docker compose exec $(filter-out $@,$(MAKECMDGOALS)) sh; \
+	fi
+
+# Test commands
+test:
+	@if [ -z "$(filter-out $@,$(MAKECMDGOALS))" ]; then \
+		echo "Please specify a service: make test [backend|frontend|all]"; \
+	elif [ "$(filter-out $@,$(MAKECMDGOALS))" = "all" ]; then \
+		echo "🧪 Running all tests..."; \
+		echo "📋 Backend tests:"; \
+		docker compose exec backend sh -c "cd /app && npm test"; \
+		echo "📋 Frontend tests:"; \
+		docker compose exec frontend sh -c "cd /app && npm test"; \
+	else \
+		docker compose exec $(filter-out $@,$(MAKECMDGOALS)) sh -c "cd /app && npm test"; \
+	fi
+
+test-watch:
+	@if [ -z "$(filter-out $@,$(MAKECMDGOALS))" ]; then \
+		echo "Please specify a service: make test-watch [backend|frontend]"; \
+	else \
+		docker compose exec $(filter-out $@,$(MAKECMDGOALS)) sh -c "cd /app && npm run test:watch"; \
+	fi
+
+test-coverage:
+	@if [ -z "$(filter-out $@,$(MAKECMDGOALS))" ]; then \
+		echo "Please specify a service: make test-coverage [backend|frontend]"; \
+	elif [ "$(filter-out $@,$(MAKECMDGOALS))" = "backend" ]; then \
+		docker compose exec backend sh -c "cd /app && npm run test:cov"; \
+	else \
+		docker compose exec $(filter-out $@,$(MAKECMDGOALS)) sh -c "cd /app && npm run test:coverage"; \
 	fi
 
 # Utility commands

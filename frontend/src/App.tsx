@@ -26,16 +26,12 @@ function App() {
   return (
     <div className="App">
       <header className="App-header">
-        <h1>React Frontend!</h1>
+        <h1>React Frontend</h1>
         <p>Welcome to your React + NestJS application!</p>
-        
+
         <div className="backend-section">
           <h2>Backend Connection</h2>
-          {loading ? (
-            <p>Loading...</p>
-          ) : (
-            <p className="backend-message">{backendMessage}</p>
-          )}
+          <p className="backend-message">{loading ? "Loading..." : backendMessage}</p>
           <button onClick={fetchFromBackend} disabled={loading}>
             {loading ? 'Loading...' : 'Refresh Backend'}
           </button>

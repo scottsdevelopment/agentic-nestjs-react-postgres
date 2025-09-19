@@ -5,5 +5,5 @@ WORKDIR /app
 # Expose port
 EXPOSE 3000
 
-# Start the development server
-CMD ["npm", "start"]
+# Start the Vite development server
+CMD ["npm", "run", "dev"]
